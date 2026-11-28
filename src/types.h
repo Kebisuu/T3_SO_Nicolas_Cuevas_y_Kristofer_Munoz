@@ -42,7 +42,31 @@ struct FileEntry {
     size_t size_bytes = 0;
     int start_block = -1;              // Bloque inicial (contigua y enlazada)
     int index_block = -1;              // Bloque indice principal (indexada)
-    std::vector<int> allocated_blocks; // Seguimiento de todos los bloques fisicos usados
+    size_t data_blocks_count = 0;
+    size_t overhead_blocks_count = 0;  // Bloques indice usados (indexada)
+    std::vector<int> allocated_blocks; // Todos los bloques fisicos ocupados por el archivo
+};
+
+enum class AllocFailureReason {
+    NONE,
+    NO_SPACE,
+    EXTERNAL_FRAGMENTATION
+};
+
+struct AllocResult {
+    bool success = false;
+    AllocFailureReason reason = AllocFailureReason::NONE;
+    FileEntry file;
+};
+
+struct AccessResult {
+    bool success = false;
+    int file_id = -1;
+    std::string file_name;
+    size_t logical_offset = 0;
+    size_t logical_block = 0;
+    int physical_block = -1;
+    size_t accesses = 0;
 };
 
 inline std::string modeToString(AllocationMode mode) {
