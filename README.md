@@ -105,13 +105,13 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 
 ## Resultados experimentales (Comparativa)
 
-*(Completar con los valores reales obtenidos ejecutando los 3 mecanismos bajo los mismos parámetros, por ejemplo: Disco $= 2\text{ MB}$, Bloque $= 4\text{ KB}$, Archivos $= 60\text{–}140\text{ KB}$)*
+*(Valores reales obtenidos ejecutando los 3 mecanismos bajo los mismos parámetros, ejemplo: Disco = 2MB, Bloque = 4KB, Archivos = 60 – 140KB )*
 
 | Métrica | Contigua | Enlazada | Indexada |
 | :--- | :---: | :---: | :---: |
-| Duración total ($\text{s}$) | — | — | — |
+| Duración total **s** | — | — | — |
 | Archivos creados / eliminados | — | — | — |
-| Uso final del disco ($\%$) | — | — | — |
-| Fragmentación interna ($\text{KB}$) | — | — | — |
-| Fragmentación externa ($\%$) | — | — | — |
+| Uso final del disco ($%$) | — | — | — |
+| Fragmentación interna ($text{KB}$) | — | — | — |
+| Fragmentación externa ($%$) | — | — | — |
 | Promedio accesos físicos / lógico | — | — | — |
