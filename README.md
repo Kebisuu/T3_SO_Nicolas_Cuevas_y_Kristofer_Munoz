@@ -71,7 +71,7 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 ## Funciones implementadas y funcionamiento
 
 1. **Representación lógica del disco (`Disk`)**
-   * Divide el disco en $\text{total\_blocks} = \frac{\text{disk\_size\_mb} \times 1024}{\text{block\_size\_kb}}$ bloques.
+   * Divide el disco en `total_blocks = (disk_size_mb * 1024) / block_size_kb` bloques.
    * Mantiene el estado de cada bloque (`FREE`, `DATA`, `INDEX`), el archivo propietario, punteros de enlace o tabla de índices, y el seguimiento completo de bloques asignados a cada archivo activo (`FileEntry`).
 
 2. **Mecanismos de asignación (`allocateFile`)**
