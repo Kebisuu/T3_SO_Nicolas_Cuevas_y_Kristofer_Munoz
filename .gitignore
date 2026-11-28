@@ -1,0 +1,4 @@
+# Binarios compilados
+simulador
+*.o
+*.out
