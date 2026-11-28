@@ -2,7 +2,7 @@
 
 **Universidad Diego Portales** — Escuela de Informática y Telecomunicaciones  
 **Integrantes:** Kristofer Muñoz y Nicolas Cuevas  
-**Video de demostración:** ` - `
+**Video de demostración:** ` https://drive.google.com/drive/folders/1KneILzxkvPuBefqlkkJ949o2isADDWfk?usp=sharing `
 
 ---
 
@@ -109,9 +109,9 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 
 | Métrica | Contigua | Enlazada | Indexada |
 | :--- | :---: | :---: | :---: |
-| Duración total **(s)** | — | — | — |
-| Archivos creados / eliminados | — | — | — |
-| Uso final del disco (**%**) | — | — | — |
-| Fragmentación interna (**KB**) | — | — | — |
-| Fragmentación externa (**%**) | — | — | — |
-| Promedio accesos físicos / lógico | — | — | — |
+| Duración total **(s)** | 56.01 | 62.01 | 62.01 |
+| Archivos creados / eliminados | 28/2 | 31/7 | 31/7 |
+| Uso final del disco (**%**) | 89.84 | 96.68 | 95.31 |
+| Fragmentación interna (**KB**) | 36 | 51.07 | 123.19 |
+| Fragmentación externa (**%**) | 61.54 | 0 | 0 |
+| Promedio accesos físicos / lógico | 6/6=1 | 80/7=11.43 | 14/7=2 |
