@@ -109,9 +109,9 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 
 | Métrica | Contigua | Enlazada | Indexada |
 | :--- | :---: | :---: | :---: |
-| Duración total **s** | — | — | — |
+| Duración total **(s)** | — | — | — |
 | Archivos creados / eliminados | — | — | — |
-| Uso final del disco ($%$) | — | — | — |
-| Fragmentación interna ($text{KB}$) | — | — | — |
-| Fragmentación externa ($%$) | — | — | — |
+| Uso final del disco (**%**) | — | — | — |
+| Fragmentación interna (**{KB}**) | — | — | — |
+| Fragmentación externa (**%**) | — | — | — |
 | Promedio accesos físicos / lógico | — | — | — |
