@@ -112,6 +112,6 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 | Duración total **(s)** | — | — | — |
 | Archivos creados / eliminados | — | — | — |
 | Uso final del disco (**%**) | — | — | — |
-| Fragmentación interna (**{KB}**) | — | — | — |
+| Fragmentación interna (**KB**) | — | — | — |
 | Fragmentación externa (**%**) | — | — | — |
 | Promedio accesos físicos / lógico | — | — | — |
