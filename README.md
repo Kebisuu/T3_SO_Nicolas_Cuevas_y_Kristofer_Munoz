@@ -1,7 +1,7 @@
 # Tarea 3 — Sistemas Operativos: Simulador de Asignación de Archivos
 
 **Universidad Diego Portales** — Escuela de Informática y Telecomunicaciones  
-**Integrantes:** Kristofer Muñoz y Nicolás Cuevas  
+**Integrantes:** Kristofer Muñoz y Nicolas Cuevas  
 **Video de demostración:** `[PENDIENTE: pegar enlace público de YouTube o Google Drive antes de entregar]`
 
 ---
@@ -10,7 +10,7 @@
 
 Este proyecto implementa en C++17 (ambiente UNIX) un simulador de gestión de almacenamiento secundario que modela tres técnicas clásicas de asignación de archivos en disco: **contigua**, **enlazada** e **indexada**.
 
-El programa divide lógicamente el disco en bloques, simula de manera periódica la creación, eliminación y acceso lógico a archivos, registra la fragmentación externa y, al llenarse el disco o no poder asignar un nuevo archivo por fragmentación, detiene la simulación y muestra las estadísticas finales.
+El programa divide lógicamente el disco en bloques, simula de manera periódica y concurrente la creación, eliminación y acceso lógico a archivos, registra tanto la fragmentación interna como la externa y, al llenarse el disco o no poder asignar un nuevo archivo por fragmentación, detiene la simulación de forma controlada y despliega las estadísticas finales.
 
 ---
 
@@ -71,7 +71,7 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 ## Funciones implementadas y funcionamiento
 
 1. **Representación lógica del disco (`Disk`)**
-   * Divide el disco en `total_blocks = (disk_size_mb * 1024) / block_size_kb` bloques.
+   * Divide el disco en $\text{total\_blocks} = \frac{\text{disk\_size\_mb} \times 1024}{\text{block\_size\_kb}}$ bloques.
    * Mantiene el estado de cada bloque (`FREE`, `DATA`, `INDEX`), el archivo propietario, punteros de enlace o tabla de índices, y el seguimiento completo de bloques asignados a cada archivo activo (`FileEntry`).
 
 2. **Mecanismos de asignación (`allocateFile`)**
@@ -84,19 +84,36 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
    * `accessFile`: traduce un desplazamiento lógico en bytes (`logical_offset_bytes`) al bloque físico correspondiente y calcula el costo real en accesos a disco según el mecanismo elegido.
 
 4. **Eventos periódicos y término de simulación (`Simulator`)**
-   * **Cada 2 segundos:** genera un archivo de tamaño aleatorio dentro del rango configurado e intenta asignarlo en el disco.
-   * **A partir de los 30 segundos, cada 5 segundos:** elimina un archivo aleatorio liberando sus bloques.
-   * **A partir de los 30 segundos, cada 5 segundos:** selecciona un archivo y una posición lógica aleatoria, mostrando su bloque físico y la cantidad de accesos necesarios.
-   * **Término y estadísticas:** si falla la creación de un archivo por falta de espacio o por fragmentación externa en modo contiguo, finaliza la simulación y despliega utilización del disco, archivos creados y eliminados, fragmentación externa y promedio de accesos para localizar bloques.
+   * **Cada $2\text{ s}$:** genera un archivo de tamaño aleatorio dentro del rango configurado e intenta asignarlo en el disco.
+   * **A partir de los $30\text{ s}$, cada $5\text{ s}$:** elimina un archivo activo aleatorio liberando sus bloques.
+   * **A partir de los $30\text{ s}$, cada $5\text{ s}$:** selecciona un archivo y una posición lógica aleatoria, mostrando su bloque físico y la cantidad de accesos necesarios.
+   * **Término y estadísticas:** si falla la creación de un archivo por falta de espacio o por fragmentación externa en modo contiguo, detiene todos los hilos y despliega utilización del disco, archivos creados y eliminados, fragmentación interna y externa, y promedio de accesos físicos por acceso lógico.
 
 ---
 
 ## Decisiones de diseño
 
-* **Tamaño de puntero (`POINTER_SIZE_BYTES = 4`):** se asumió un direccionamiento de bloques de 32 bits (4 bytes por puntero), valor estándar en sistemas de archivos simulados.
-* **Estrategia First-Fit en asignación contigua:** se eligió *First-Fit* por su simplicidad y eficiencia temporal $O(N)$ al recorrer el mapa de bloques, evidenciando de manera clara la aparición de huecos y fragmentación externa.
-* **Descuento real de espacio en asignación enlazada:** cada bloque almacena `block_size_bytes - 4` bytes útiles de datos, reflejando el overhead real del puntero al siguiente bloque. El acceso al bloque lógico $k$ recorre la cadena desde `start_block` con un costo de $k + 1$ accesos.
-* **Bloques índice encadenados en asignación indexada:** en cada bloque índice se reserva 1 puntero para enlazar a un bloque índice adicional en caso de archivos grandes o tamaños de bloque pequeños. Para archivos que caben en un único bloque índice, cualquier acceso cuesta exactamente `2` accesos (1 bloque índice + 1 bloque de datos); si requiere encadenamiento, se suma `1` acceso por cada salto de índice.
-* **Métrica de fragmentación externa:** en modo enlazado e indexado es `0%` (no requieren contigüidad). En modo contiguo se calcula como:
-  $$\text{Fragmentación externa} = \left(1 - \frac{\text{mayor hueco contiguo libre}}{\text{total de bloques libres}}\right) \times 100\%$$
-* **Sincronización concurrente:** los eventos periódicos se protegen mediante un `std::mutex` sobre la instancia compartida de `Disk` para evitar condiciones de carrera entre creación, eliminación y lecturas simultáneas.
+* **Tamaño de puntero (`POINTER_SIZE_BYTES = 4`):** se asumió un direccionamiento de bloques de $32\text{ bits}$ ($4\text{ bytes}$ por puntero), valor estándar en sistemas de archivos simulados.
+* **Estrategia First-Fit en asignación contigua:** se eligió *First-Fit* por su simplicidad y complejidad temporal $O(N)$ al recorrer el mapa de bloques, evidenciando de manera clara la aparición de huecos y fragmentación externa.
+* **Descuento real de espacio en asignación enlazada:** cada bloque almacena $\text{block\_size\_bytes} - 4\text{ bytes}$ útiles de datos, reflejando el overhead real del puntero al siguiente bloque. El acceso al bloque lógico $k$ recorre la cadena desde `start_block` con un costo de $k + 1$ accesos físicos.
+* **Bloques índice encadenados en asignación indexada:** en cada bloque índice se reserva $1$ puntero para enlazar a un bloque índice adicional en caso de archivos grandes o tamaños de bloque pequeños. Para archivos que caben en un único bloque índice, cualquier acceso cuesta exactamente $2$ accesos físicos ($1$ bloque índice + $1$ bloque de datos); si requiere $h$ saltos de encadenamiento entre índices, el costo total es $h + 2$ accesos físicos.
+* **Métricas de fragmentación:**
+  * **Fragmentación interna:** contabiliza los bytes no utilizados dentro de los bloques asignados a los archivos activos (espacio sobrante en el último bloque de datos y espacio libre dentro de los bloques índice).
+  * **Fragmentación externa:** en modo enlazado e indexado es $0\%$ (no requieren contigüidad). En modo contiguo se calcula como:
+    $$\text{Fragmentación externa} = \left(1 - \frac{\text{mayor hueco contiguo libre}}{\text{total de bloques libres}}\right) \times 100\%$$
+* **Sincronización concurrente y detención limpia:** los tres hilos periódicos protegen el acceso compartido a `Disk` mediante `std::mutex` y gestionan sus intervalos de espera con `std::condition_variable::wait_for`, garantizando ausencia de condiciones de carrera y una finalización inmediata al cumplirse la condición de término.
+
+---
+
+## Resultados experimentales (Comparativa)
+
+*(Completar con los valores reales obtenidos ejecutando los 3 mecanismos bajo los mismos parámetros, por ejemplo: Disco $= 2\text{ MB}$, Bloque $= 4\text{ KB}$, Archivos $= 60\text{–}140\text{ KB}$)*
+
+| Métrica | Contigua | Enlazada | Indexada |
+| :--- | :---: | :---: | :---: |
+| Duración total ($\text{s}$) | — | — | — |
+| Archivos creados / eliminados | — | — | — |
+| Uso final del disco ($\%$) | — | — | — |
+| Fragmentación interna ($\text{KB}$) | — | — | — |
+| Fragmentación externa ($\%$) | — | — | — |
+| Promedio accesos físicos / lógico | — | — | — |
