@@ -105,7 +105,7 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 
 ## Resultados experimentales (Comparativa)
 
-*(Valores reales obtenidos ejecutando los 3 mecanismos bajo los mismos parámetros, ejemplo: Disco = 2MB, Bloque = 4KB, Archivos = 60 – 140KB )*
+*(Valores reales obtenidos ejecutando los 3 mecanismos bajo los mismos parámetro durante el video, Disco = 2MB, Bloque = 4KB, Archivos = 60 – 100KB )*
 
 | Métrica | Contigua | Enlazada | Indexada |
 | :--- | :---: | :---: | :---: |
