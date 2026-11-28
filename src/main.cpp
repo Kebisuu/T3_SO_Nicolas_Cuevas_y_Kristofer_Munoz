@@ -1,4 +1,5 @@
 #include "disk.h"
+#include "simulator.h"
 #include "types.h"
 #include <cstdlib>
 #include <iostream>
@@ -72,28 +73,9 @@ int main() {
               << config.max_file_kb << " KB\n";
 
     disk.printSummary();
-    // Prueba rapida del Paso 3 (se reemplazara por el simulador en el Paso 4)
-    auto a1 = disk.allocateFile(1, config.min_file_kb, config.mode);
-    auto a2 = disk.allocateFile(2, config.max_file_kb, config.mode);
-    auto a3 = disk.allocateFile(3, config.min_file_kb, config.mode);
 
-    std::cout << "\n[Prueba Paso 3] Creados 3 archivos. Bloques ocupados: "
-              << disk.getOccupiedBlocksCount() << "\n";
+    Simulator simulator(disk, config);
+    simulator.run();
 
-    if (a2.success) {
-        size_t test_offset = (a2.file.size_bytes > 0) ? (a2.file.size_bytes - 1) : 0;
-        auto acc = disk.accessFile(2, test_offset, config.mode);
-        std::cout << "Acceso al ultimo byte de " << acc.file_name
-                  << " (offset " << acc.logical_offset << " B) -> bloque logico "
-                  << acc.logical_block << ", bloque fisico " << acc.physical_block
-                  << ", accesos necesarios: " << acc.accesses << "\n";
-    }
-
-    disk.deleteFile(2);
-    std::cout << "Tras eliminar archivo_2 -> Bloques ocupados: " << disk.getOccupiedBlocksCount()
-              << " | Huecos libres: " << disk.getFreeHolesCount()
-              << " | Fragmentacion externa: "
-              << disk.getExternalFragmentationPercent(config.mode) << "%\n";
     return 0;
-    
 }
