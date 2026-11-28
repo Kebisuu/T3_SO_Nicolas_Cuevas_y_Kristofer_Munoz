@@ -93,15 +93,13 @@ Todas las entradas se validan contra texto no numérico, valores negativos, cero
 
 ## Decisiones de diseño
 
-* **Tamaño de puntero (`POINTER_SIZE_BYTES = 4`):** se asumió un direccionamiento de bloques de $32\text{ bits}$ ($4\text{ bytes}$ por puntero), valor estándar en sistemas de archivos simulados.
-* **Estrategia First-Fit en asignación contigua:** se eligió *First-Fit* por su simplicidad y complejidad temporal $O(N)$ al recorrer el mapa de bloques, evidenciando de manera clara la aparición de huecos y fragmentación externa.
-* **Descuento real de espacio en asignación enlazada:** cada bloque almacena $\text{block\_size\_bytes} - 4\text{ bytes}$ útiles de datos, reflejando el overhead real del puntero al siguiente bloque. El acceso al bloque lógico $k$ recorre la cadena desde `start_block` con un costo de $k + 1$ accesos físicos.
-* **Bloques índice encadenados en asignación indexada:** en cada bloque índice se reserva $1$ puntero para enlazar a un bloque índice adicional en caso de archivos grandes o tamaños de bloque pequeños. Para archivos que caben en un único bloque índice, cualquier acceso cuesta exactamente $2$ accesos físicos ($1$ bloque índice + $1$ bloque de datos); si requiere $h$ saltos de encadenamiento entre índices, el costo total es $h + 2$ accesos físicos.
-* **Métricas de fragmentación:**
-  * **Fragmentación interna:** contabiliza los bytes no utilizados dentro de los bloques asignados a los archivos activos (espacio sobrante en el último bloque de datos y espacio libre dentro de los bloques índice).
-  * **Fragmentación externa:** en modo enlazado e indexado es $0\%$ (no requieren contigüidad). En modo contiguo se calcula como:
-    $$\text{Fragmentación externa} = \left(1 - \frac{\text{mayor hueco contiguo libre}}{\text{total de bloques libres}}\right) \times 100\%$$
-* **Sincronización concurrente y detención limpia:** los tres hilos periódicos protegen el acceso compartido a `Disk` mediante `std::mutex` y gestionan sus intervalos de espera con `std::condition_variable::wait_for`, garantizando ausencia de condiciones de carrera y una finalización inmediata al cumplirse la condición de término.
+* **Tamaño de puntero (`POINTER_SIZE_BYTES = 4`):** se asumió un direccionamiento de bloques de 32 bits (4 bytes por puntero), valor estándar en sistemas de archivos simulados.
+* **Estrategia First-Fit en asignación contigua:** se eligió *First-Fit* por su simplicidad y eficiencia temporal $O(N)$ al recorrer el mapa de bloques, evidenciando de manera clara la aparición de huecos y fragmentación externa.
+* **Descuento real de espacio en asignación enlazada:** cada bloque almacena `block_size_bytes - 4` bytes útiles de datos, reflejando el overhead real del puntero al siguiente bloque. El acceso al bloque lógico $k$ recorre la cadena desde `start_block` con un costo de $k + 1$ accesos.
+* **Bloques índice encadenados en asignación indexada:** en cada bloque índice se reserva 1 puntero para enlazar a un bloque índice adicional en caso de archivos grandes o tamaños de bloque pequeños. Para archivos que caben en un único bloque índice, cualquier acceso cuesta exactamente `2` accesos (1 bloque índice + 1 bloque de datos); si requiere encadenamiento, se suma `1` acceso por cada salto de índice.
+* **Métrica de fragmentación externa:** en modo enlazado e indexado es `0%` (no requieren contigüidad). En modo contiguo se calcula como:
+  $$\text{Fragmentación externa} = \left(1 - \frac{\text{mayor hueco contiguo libre}}{\text{total de bloques libres}}\right) \times 100\%$$
+* **Sincronización concurrente:** los eventos periódicos se protegen mediante un `std::mutex` sobre la instancia compartida de `Disk` para evitar condiciones de carrera entre creación, eliminación y lecturas simultáneas.
 
 ---
 
