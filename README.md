@@ -2,7 +2,7 @@
 
 **Universidad Diego Portales** — Escuela de Informática y Telecomunicaciones  
 **Integrantes:** Kristofer Muñoz y Nicolas Cuevas  
-**Video de demostración:** `[PENDIENTE: pegar enlace público de YouTube o Google Drive antes de entregar]`
+**Video de demostración:** ` - `
 
 ---
 
